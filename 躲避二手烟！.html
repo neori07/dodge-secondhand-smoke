@@ -35,6 +35,15 @@
   @media(pointer:coarse){#touchControls{display:flex}}
   #soundBtn{font-size:11px;padding:3px 9px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--sub);cursor:pointer}
   #shopHint{max-width:760px;margin:0 auto;text-align:center;font-size:11px;color:var(--sub);line-height:1.6}
+  /* 手机端全屏横屏：隐藏装饰，画面旋转铺满 */
+  body.fs-mode{width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000}
+  body.fs-mode #wrap{position:fixed;inset:0;max-width:none;width:100%;height:100%;margin:0;padding:0}
+  body.fs-mode .top,body.fs-mode #rotateTip,body.fs-mode .foot,body.fs-mode #touchControls{display:none!important}
+  body.fs-mode .layout{display:block;width:100%;height:100%}
+  body.fs-mode #stage{position:fixed;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:#000;transform-origin:50% 50%}
+  body.fs-mode #shopHint{position:static;max-width:none;margin:0;font-size:0;line-height:0;color:transparent;text-align:left}
+  body.fs-mode #soundBtn{position:fixed;z-index:30;right:10px;top:10px;font-size:12px!important;line-height:1.4!important;
+    padding:5px 11px!important;color:#fff!important;background:rgba(10,14,22,.6)!important;border:1px solid rgba(255,255,255,.35)!important}
 </style>
 </head>
 <body data-page-node-id="DGBMdgraQffg8LwNIRM7Rg">
@@ -83,7 +92,7 @@ const SEGMENTS=[
   {end:5400,name:'超市街区', sky:['#2b2340','#83505c','#dd9468'], bld:['#463b49','#4e4351'], road:'#4d4450', walk:'#77707a', wall:'#403842', signs:['超市','药房','早点','便利','水果'], col:'#ffd06a'}
 ];
 function segmentAt(x){for(const s of SEGMENTS)if(x<s.end)return s;return SEGMENTS[SEGMENTS.length-1];}
-const canvas=document.getElementById('game');
+const canvas=document.getElementById('game'),stage=document.getElementById('stage');
 const ctx=canvas.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 
@@ -598,8 +607,7 @@ function playBuyButtons(){
 }
 function playBuyHit(e){
   if(!IS_TOUCH||state!==S.PLAY)return false;
-  const r=canvas.getBoundingClientRect();
-  const lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H;
+  const p=localPoint(e),lx=p.x,ly=p.y;
   for(const b of playBuyButtons()){
     if(lx>=b.x&&lx<=b.x+b.w&&ly>=b.y&&ly<=b.y+b.h){
       if(b.can){if(b.id==='mask')buyMask();else buyGasMask();}
@@ -620,9 +628,36 @@ function drawPlayBuy(){
   }
 }
 let joyId=null,joyDX=0,joyDY=0,joyActive=false;
-function localPos(e){
+let fsRot=0,fsAsked=false;
+function localPoint(e){
   const r=canvas.getBoundingClientRect();
-  return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const cw=canvas.offsetWidth||W,ch=canvas.offsetHeight||H;
+  const a=fsRot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const dx=e.clientX-cx,dy=e.clientY-cy;
+  return{x:((dx*c+dy*s)+cw/2)/cw*W,y:((-dx*s+dy*c)+ch/2)/ch*H};
+}
+function localPos(e){return localPoint(e);}
+function applyFullscreen(){
+  if(!IS_TOUCH)return;
+  document.body.classList.add('fs-mode');
+  const vw=window.innerWidth,vh=window.innerHeight,portrait=vh>vw;
+  fsRot=portrait?90:0;
+  const availW=portrait?vh:vw,availH=portrait?vw:vh;
+  const scale=Math.min(availW/W,availH/H);
+  const cssW=Math.round(W*scale),cssH=Math.round(H*scale);
+  canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';
+  stage.style.width=cssW+'px';stage.style.height=cssH+'px';
+  stage.style.left='50%';stage.style.top='50%';
+  stage.style.transform='translate(-50%,-50%) rotate('+fsRot+'deg)';
+}
+function reqFullscreen(){
+  if(!IS_TOUCH||fsAsked)return;fsAsked=true;
+  try{
+    const el=document.documentElement;
+    if(el.requestFullscreen){const p=el.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}
+    else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+  }catch(err){}
 }
 function setJoy(e){
   const p=localPos(e);let x=p.x-JOY_X,y=p.y-JOY_Y;
@@ -1589,12 +1624,11 @@ window.addEventListener('keyup',e=>{
   if(k==='arrowdown'||k==='s')keys.down=false;
 });
 function pointerPos(e){
-  const r=canvas.getBoundingClientRect();
-  return{x:(e.clientX-r.left)/r.width*W+camX,y:(e.clientY-r.top)/r.height*H};
+  const p=localPoint(e);
+  return{x:p.x+camX,y:p.y};
 }
 function shopHit(e){
-  const r=canvas.getBoundingClientRect();
-  const lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H;
+  const p=localPoint(e),lx=p.x,ly=p.y;
   for(const b of shopButtons()){
     if(lx>=b.x&&lx<=b.x+b.w&&ly>=b.y&&ly<=b.y+b.h){
       if(b.can){if(b.id==='mask')buyMask();else buyGasMask();}
@@ -1607,7 +1641,7 @@ function shopHit(e){
 function titleShopHit(e){return state===S.TITLE&&shopHit(e);}
 function pauseShopHit(e){return state===S.PAUSE&&shopHit(e);}
 canvas.addEventListener('pointerdown',e=>{
-  unlockAudio();
+  unlockAudio();reqFullscreen();
   if(state===S.TITLE){if(titleShopHit(e))return;startGame();return;}
   if(state===S.PAUSE){if(pauseShopHit(e))return;state=S.PLAY;return;}
   if(state!==S.PLAY){startGame();return;}
@@ -1643,6 +1677,9 @@ document.addEventListener('visibilitychange',()=>{
   else if(audioUnlocked){ensureAudio();musicName=null;syncMusic();}
 });
 document.getElementById('soundBtn').addEventListener('click',toggleSound);
+applyFullscreen();
+window.addEventListener('resize',applyFullscreen);
+window.addEventListener('orientationchange',()=>setTimeout(applyFullscreen,120));
 })();
 </script>
 </body>
