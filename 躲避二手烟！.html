@@ -83,13 +83,13 @@ function smokeDamage(b){return b.maxR>=BIG_SMOKE_R?1:.5;}
 // 路线分段：每段有独立的天空、楼体、路面、店招与地标，进入时有门架提示
 // 夕阳下的北京：天空由紫红过渡到橘金，建筑与路面统一压成暖调
 const SEGMENTS=[
-  {end:760, name:'胡同小区', sky:['#2b1f3d','#7a3f52','#d9835a'], bld:['#3b2d3c','#463445'], road:'#4a3a3a', walk:'#6d5854', wall:'#3e3038', signs:['早点','豆浆','修表','花店','胡同'], col:'#ffd07a'},
-  {end:1500,name:'南锣鼓巷', sky:['#3a2340','#8c4553','#e08a5c'], bld:['#4a3340','#553b45'], road:'#554045', walk:'#7d625a', wall:'#48323c', signs:['烤鸭','茶馆','糖葫芦','文创','网吧'], col:'#ff8a5c'},
-  {end:2350,name:'故宫红墙', sky:['#3a2038','#96484a','#e89a63'], bld:['#5a3633','#65403a'], road:'#5a4140', walk:'#8a6a5a', wall:'#573735', signs:['故宫','照相','书店','面馆','纪念'], col:'#ffcf70'},
-  {end:3250,name:'国贸CBD', sky:['#1e2447','#5b4a7a','#d07a72'], bld:['#3a3a58','#424765'], road:'#434354', walk:'#6b6478', wall:'#33354e', signs:['银行','写字楼','咖啡','便利','券商'], col:'#ffb37a'},
-  {end:4100,name:'奥林匹克公园', sky:['#223552','#7a657e','#e39a76'], bld:['#3b4a50','#45565a'], road:'#46524f', walk:'#6f7b70', wall:'#35443f', signs:['鸟巢','水立方','奥体','咖啡','鲜花'], col:'#ffc46a'},
-  {end:4800,name:'城市绿道', sky:['#263f4c','#7d8a72','#e8b077'], bld:['#3d4a40','#475449'], road:'#475b4b', walk:'#738574', wall:'#37483d', signs:['公园','单车','花店','书店','茶馆'], col:'#ffe08a'},
-  {end:5400,name:'超市街区', sky:['#2b2340','#83505c','#dd9468'], bld:['#463b49','#4e4351'], road:'#4d4450', walk:'#77707a', wall:'#403842', signs:['超市','药房','早点','便利','水果'], col:'#ffd06a'}
+  {end:760, name:'胡同小区', sky:['#2b1f3d','#7a3f52','#d9835a'], bld:['#3b2d3c','#463445'], road:'#4a3a3a', walk:'#6d5854', wall:'#3e3038', signs:['早点','豆浆','沙县小吃','煎饼','卤煮'], col:'#ffd07a'},
+  {end:1500,name:'南锣鼓巷', sky:['#3a2340','#8c4553','#e08a5c'], bld:['#4a3340','#553b45'], road:'#554045', walk:'#7d625a', wall:'#48323c', signs:['烤鸭','重庆小面','糖葫芦','奶茶','关东煮'], col:'#ff8a5c'},
+  {end:2350,name:'故宫红墙', sky:['#3a2038','#96484a','#e89a63'], bld:['#5a3633','#65403a'], road:'#5a4140', walk:'#8a6a5a', wall:'#573735', signs:['炸酱面','照相','书店','面馆','爆肚'], col:'#ffcf70'},
+  {end:3250,name:'国贸CBD', sky:['#1e2447','#5b4a7a','#d07a72'], bld:['#3a3a58','#424765'], road:'#434354', walk:'#6b6478', wall:'#33354e', signs:['兰州拉面','咖啡','便利','麻辣烫','米线'], col:'#ffb37a'},
+  {end:4100,name:'奥林匹克公园', sky:['#223552','#7a657e','#e39a76'], bld:['#3b4a50','#45565a'], road:'#46524f', walk:'#6f7b70', wall:'#35443f', signs:['鸟巢','零食','奥体','咖啡','冰淇淋'], col:'#ffc46a'},
+  {end:4800,name:'城市绿道', sky:['#263f4c','#7d8a72','#e8b077'], bld:['#3d4a40','#475449'], road:'#475b4b', walk:'#738574', wall:'#37483d', signs:['轻食','小吃','饮品','书店','螺蛳粉'], col:'#ffe08a'},
+  {end:5400,name:'超市街区', sky:['#2b2340','#83505c','#dd9468'], bld:['#463b49','#4e4351'], road:'#4d4450', walk:'#77707a', wall:'#403842', signs:['超市','药房','沙县小吃','便利','水果'], col:'#ffd06a'}
 ];
 function segmentAt(x){for(const s of SEGMENTS)if(x<s.end)return s;return SEGMENTS[SEGMENTS.length-1];}
 const canvas=document.getElementById('game'),stage=document.getElementById('stage');
